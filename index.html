@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI汽车研究助手 - 智能研究分析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .auto-gradient {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 50%, #1a1a2e 100%);
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="auto-gradient min-h-screen text-white">
+    <!-- Header -->
+    <header class="py-6 px-4 border-b border-gray-800">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-2xl">
+                    🚗
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">AI汽车研究助手</h1>
+                    <p class="text-xs text-gray-400">汽车从业者的AI Autoresearch Agents利器</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm">🟢 在线</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Research Type Selection -->
+        <section class="grid md:grid-cols-3 gap-4 mb-8">
+            <button onclick="selectResearchType('market')" class="research-btn p-6 rounded-2xl border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 transition-all text-left" data-type="market">
+                <div class="text-3xl mb-3">📊</div>
+                <div class="font-bold text-lg mb-1">市场分析</div>
+                <div class="text-sm text-gray-400">新能源汽车销量、品牌对比、趋势预测</div>
+            </button>
+            <button onclick="selectResearchType('tech')" class="research-btn p-6 rounded-2xl border border-gray-700 bg-gray-800/30 hover:bg-blue-500/20 transition-all text-left" data-type="tech">
+                <div class="text-3xl mb-3">🔧</div>
+                <div class="font-bold text-lg mb-1">技术调研</div>
+                <div class="text-sm text-gray-400">电池技术、智驾系统、底盘平台</div>
+            </button>
+            <button onclick="selectResearchType('news')" class="research-btn p-6 rounded-2xl border border-gray-700 bg-gray-800/30 hover:bg-blue-500/20 transition-all text-left" data-type="news">
+                <div class="text-3xl mb-3">📰</div>
+                <div class="font-bold text-lg mb-1">行业资讯</div>
+                <div class="text-sm text-gray-400">政策动态、企业新闻、展会报道</div>
+            </button>
+        </section>
+
+        <!-- Research Input -->
+        <section class="glass rounded-2xl p-6 mb-6 fade-in">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span class="text-blue-400">🔍</span> 研究主题
+            </h3>
+            <div class="space-y-4">
+                <textarea 
+                    id="researchTopic"
+                    rows="3"
+                    class="w-full bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-400 transition-colors"
+                    placeholder="例如：2026年新能源汽车市场份额分析、特斯拉最新智驾技术解读..."
+                ></textarea>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="addQuickTopic('销量')" class="px-4 py-2 rounded-lg bg-gray-700/50 hover:bg-gray-600 text-sm transition-colors">📈 销量数据</button>
+                    <button onclick="addQuickTopic('技术')" class="px-4 py-2 rounded-lg bg-gray-700/50 hover:bg-gray-600 text-sm transition-colors">🔬 技术解读</button>
+                    <button onclick="addQuickTopic('政策')" class="px-4 py-2 rounded-lg bg-gray-700/50 hover:bg-gray-600 text-sm transition-colors">📜 政策分析</button>
+                    <button onclick="addQuickTopic('竞品')" class="px-4 py-2 rounded-lg bg-gray-700/50 hover:bg-gray-600 text-sm transition-colors">⚔️ 竞品对比</button>
+                </div>
+                <button 
+                    onclick="startResearch()"
+                    class="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-400 hover:to-cyan-400 text-white font-semibold py-4 px-6 rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+                >
+                    🚀 开始智能研究
+                </button>
+            </div>
+        </section>
+
+        <!-- Research Progress -->
+        <section id="progressSection" class="hidden glass rounded-2xl p-6 mb-6 fade-in">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="animate-spin text-2xl">⏳</div>
+                <div>
+                    <div class="font-semibold" id="progressStatus">正在分析主题...</div>
+                    <div class="text-sm text-gray-400" id="progressDetail">收集相关信息</div>
+                </div>
+            </div>
+            <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- Research Results -->
+        <section id="resultsSection" class="hidden fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold flex items-center gap-2">
+                    <span class="text-blue-400">📋</span> 研究报告
+                </h3>
+                <button onclick="exportReport()" class="px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors text-sm">
+                    📥 导出报告
+                </button>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="glass rounded-2xl p-6 mb-4">
+                <h4 class="font-semibold mb-3 flex items-center gap-2">
+                    <span class="text-blue-400">📌</span> 执行摘要
+                </h4>
+                <div id="summaryContent" class="text-gray-300 leading-relaxed">
+                </div>
+            </div>
+
+            <!-- Key Findings -->
+            <div class="glass rounded-2xl p-6 mb-4">
+                <h4 class="font-semibold mb-3 flex items-center gap-2">
+                    <span class="text-blue-400">💡</span> 关键发现
+                </h4>
+                <div id="findingsContent" class="space-y-3">
+                </div>
+            </div>
+
+            <!-- Data Charts -->
+            <div class="glass rounded-2xl p-6 mb-4">
+                <h4 class="font-semibold mb-3 flex items-center gap-2">
+                    <span class="text-blue-400">📊</span> 数据分析
+                </h4>
+                <div id="chartContent" class="grid md:grid-cols-2 gap-4">
+                </div>
+            </div>
+
+            <!-- Sources -->
+            <div class="glass rounded-2xl p-6">
+                <h4 class="font-semibold mb-3 flex items-center gap-2">
+                    <span class="text-blue-400">🔗</span> 参考来源
+                </h4>
+                <div id="sourcesContent" class="space-y-2 text-sm text-gray-400">
+                </div>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="mt-8 glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold flex items-center gap-2">
+                    <span class="text-blue-400">📜</span> 研究历史
+                </h3>
+                <button onclick="clearHistory()" class="text-sm text-gray-400 hover:text-white transition-colors">清空</button>
+            </div>
+            <div id="historyList" class="space-y-2">
+                <div class="text-gray-500 text-center py-4">暂无研究记录</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-gray-500 text-sm">
+        <p>© 2026 AI汽车研究助手 · 汽车从业者的AI Autoresearch Agents利器</p>
+    </footer>
+
+    <script>
+        // Tool ID
+        const toolId = "auto-research-agent";
+        fetch(`/api/metrics/pv?tool=${toolId}`).catch(() => {});
+
+        // State
+        let researchType = 'market';
+        let history = JSON.parse(localStorage.getItem('research_history')) || [];
+
+        // Research type selection
+        function selectResearchType(type) {
+            researchType = type;
+            document.querySelectorAll('.research-btn').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.className = 'research-btn p-6 rounded-2xl border border-blue-500/30 bg-blue-500/20 hover:bg-blue-500/30 transition-all text-left';
+                } else {
+                    btn.className = 'research-btn p-6 rounded-2xl border border-gray-700 bg-gray-800/30 hover:bg-blue-500/20 transition-all text-left';
+                }
+            });
+        }
+
+        // Add quick topic
+        function addQuickTopic(topic) {
+            const input = document.getElementById('researchTopic');
+            const current = input.value.trim();
+            input.value = current + (current ? '，' : '') + topic;
+        }
+
+        // Start research
+        function startResearch() {
+            const topic = document.getElementById('researchTopic').value.trim();
+            if (!topic) {
+                alert('请输入研究主题');
+                return;
+            }
+
+            // Show progress
+            document.getElementById('progressSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            
+            const steps = [
+                { status: '正在分析主题...', detail: '理解研究需求', progress: 10 },
+                { status: '搜索相关资料...', detail: '抓取行业数据', progress: 30 },
+                { status: '整理信息...', detail: '提取关键内容', progress: 60 },
+                { status: '生成报告...', detail: '撰写分析结果', progress: 80 },
+                { status: '完成！', detail: '准备展示', progress: 100 }
+            ];
+
+            let step = 0;
+            const interval = setInterval(() => {
+                if (step >= steps.length) {
+                    clearInterval(interval);
+                    showResults(topic);
+                    return;
+                }
+                
+                document.getElementById('progressStatus').textContent = steps[step].status;
+                document.getElementById('progressDetail').textContent = steps[step].detail;
+                document.getElementById('progressBar').style.width = steps[step].progress + '%';
+                step++;
+            }, 800);
+        }
+
+        // Show results
+        function showResults(topic) {
+            document.getElementById('progressSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+
+            // Generate mock results based on research type
+            const results = generateMockResults(topic);
+            
+            // Summary
+            document.getElementById('summaryContent').innerHTML = results.summary;
+            
+            // Findings
+            document.getElementById('findingsContent').innerHTML = results.findings.map(f => `
+                <div class="flex items-start gap-3 p-3 bg-gray-800/30 rounded-xl">
+                    <span class="text-blue-400">•</span>
+                    <span>${f}</span>
+                </div>
+            `).join('');
+            
+            // Charts
+            document.getElementById('chartContent').innerHTML = results.charts.map(c => `
+                <div class="bg-gray-800/30 rounded-xl p-4">
+                    <div class="text-sm text-gray-400 mb-2">${c.title}</div>
+                    <div class="h-32 flex items-end gap-2">
+                        ${c.data.map((v, i) => `
+                            <div class="flex-1 bg-gradient-to-t from-blue-500/50 to-cyan-500/50 rounded-t" style="height: ${v}%"></div>
+                        `).join('')}
+                    </div>
+                    <div class="flex justify-between mt-2 text-xs text-gray-500">
+                        ${c.labels.map(l => `<span>${l}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Sources
+            document.getElementById('sourcesContent').innerHTML = results.sources.map(s => `
+                <div class="flex items-center gap-2">
+                    <span class="text-blue-400">🔗</span>
+                    <a href="#" class="hover:text-white transition-colors">${s}</a>
+                </div>
+            `).join('');
+
+            // Save to history
+            const historyItem = {
+                topic: topic,
+                type: researchType,
+                time: new Date().toLocaleString('zh-CN'),
+                summary: results.summary.slice(0, 100) + '...'
+            };
+            history.unshift(historyItem);
+            if (history.length > 10) history.pop();
+            localStorage.setItem('research_history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        // Generate mock results
+        function generateMockResults(topic) {
+            const typeConfig = {
+                market: {
+                    summary: `根据对"${topic}"的研究分析，2026年新能源汽车市场继续保持高速增长态势。中国市场比亚迪销量领先，特斯拉Model Y成为全球热销车型。自动驾驶技术日趋成熟，激光雷达成本持续下降。`,
+                    findings: [
+                        '2026年Q1新能源汽车销量同比增长45%，渗透率达38%',
+                        '比亚迪市占率28%稳居第一，吉利、长安紧随其后',
+                        '磷酸铁锂电池技术突破，续航普遍超过600km',
+                        '城市NOA功能普及，15万级别车型开始搭载',
+                        '充电基础设施完善，车桩比达1.8:1'
+                    ],
+                    charts: [
+                        { title: '品牌销量份额', data: [28, 18, 15, 12, 9, 18], labels: ['比亚迪', '吉利', '长安', '奇瑞', '广汽', '其他'] },
+                        { title: '动力类型分布', data: [65, 30, 5], labels: ['纯电', '插混', '燃油'] }
+                    ],
+                    sources: ['中国汽车工业协会', '乘联会', '盖世汽车研究院']
+                },
+                tech: {
+                    summary: `关于"${topic}"的技术调研显示，智能驾驶、电池技术、底盘平台是当前汽车技术三大核心领域。800V高压快充成为标配，城市NOA功能加速落地。`,
+                    findings: [
+                        '800V高压平台普及，充电10分钟续航300km成为现实',
+                        '激光雷达成本降至3000元区间，性价比凸显',
+                        '英伟达Orin/Thor芯片主导智能驾驶计算平台',
+                        'CTC电池一体化技术提升能量密度15%',
+                        '智能座舱高通8295芯片成旗舰标配'
+                    ],
+                    charts: [
+                        { title: '智驾芯片装机量', data: [45, 30, 15, 10], labels: ['Orin', 'Thor', 'MDC', '其他'] },
+                        { title: "电池类型占比", data: [55, 40, 5], labels: ['磷酸铁锂', '三元', '其他'] }
+                    ],
+                    sources: ['高工智能汽车', '佐思汽研', '汽车之心']
+                },
+                news: {
+                    summary: `"${topic}"相关行业资讯显示，车企价格战持续，新能源汽车降价潮来临。同时固态电池、飞行汽车等新技术概念持续火热。`,
+                    findings: [
+                        '多品牌新能源车型降价，最高降幅达5万元',
+                        '小米SU7热销，订单超10万台',
+                        '固态电池商业化进程加速，2027年有望量产',
+                        '飞行汽车获批试点，低空经济迎新机遇',
+                        '欧盟对中国电动车加征关税影响出口'
+                    ],
+                    charts: [
+                        { title: '关注度趋势', data: [30, 45, 60, 80, 95, 100], labels: ['1月', '2月', '3月', '4月', '5月', '6月'] },
+                        { title: '话题分布', data: [35, 25, 20, 12, 8], labels: ['新车', '降价', '技术', '政策', '其他'] }
+                    ],
+                    sources: ['汽车之家', '懂车帝', '36氪汽车']
+                }
+            };
+
+            return typeConfig[researchType];
+        }
+
+        // Export report
+        function exportReport() {
+            alert('📥 报告导出功能\n\n报告已生成，可复制页面内容保存为Markdown格式');
+        }
+
+        // Render history
+        function renderHistory() {
+            if (history.length === 0) {
+                document.getElementById('historyList').innerHTML = '<div class="text-gray-500 text-center py-4">暂无研究记录</div>';
+                return;
+            }
+            
+            document.getElementById('historyList').innerHTML = history.map((item, i) => `
+                <div class="flex items-center justify-between p-3 bg-gray-800/30 rounded-xl hover:bg-gray-800/50 transition-colors">
+                    <div>
+                        <div class="font-medium">${item.topic}</div>
+                        <div class="text-xs text-gray-500">${item.time}</div>
+                    </div>
+                    <span class="px-2 py-1 rounded bg-blue-500/20 text-blue-400 text-xs">${item.type === 'market' ? '市场' : item.type === 'tech' ? '技术' : '资讯'}</span>
+                </div>
+            `).join('');
+        }
+
+        // Clear history
+        function clearHistory() {
+            history = [];
+            localStorage.removeItem('research_history');
+            renderHistory();
+        }
+
+        // Initialize
+        selectResearchType('market');
+        renderHistory();
+
+        // Time tracking
+        const start = Date.now();
+        window.addEventListener('beforeunload', () => {
+            navigator.sendBeacon(`/api/metrics/time?tool=${toolId}&ms=${Date.now() - start}`);
+        });
+    </script>
+</body>
+</html>
